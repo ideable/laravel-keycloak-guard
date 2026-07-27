@@ -1,8 +1,10 @@
 <p align="center">
-&nbsp;
-        <img src="https://img.shields.io/packagist/v/ideable/laravel-keycloak-guard.svg" />
-        <img src="https://img.shields.io/packagist/dt/ideable/laravel-keycloak-guard.svg" />
-
+<a href="https://packagist.org/packages/ideable/laravel-keycloak-guard/stats" target="_blank">
+  <img src="https://img.shields.io/packagist/v/ideable/laravel-keycloak-guard.svg" />
+</a>
+<a href="https://packagist.org/packages/ideable/laravel-keycloak-guard/stats" target="_blank">
+  <img src="https://img.shields.io/packagist/dt/ideable/laravel-keycloak-guard.svg" />
+</a>
 </p>
 
 # Simple Keycloak Guard for Laravel
@@ -11,40 +13,37 @@ This package helps you authenticate users on a Laravel API based on JWT tokens g
 
 ## Project status
 
-This repository is the Ideable-maintained fork of the original `robsontenorio/laravel-keycloak-guard`.
+This repository is the Ideable-maintained fork of
+[`robsontenorio/laravel-keycloak-guard`](https://github.com/robsontenorio/laravel-keycloak-guard).
 
-This fork exists because the original package stopped providing a practical maintenance path for current Laravel projects. The upstream package remained pinned to a vulnerable `firebase/php-jwt` major version, and there was no timely response or release path to unblock consumers that needed to update securely.
+The fork was created when the original project went several months without the dependency and framework updates needed by current Laravel applications. Upstream resumed maintenance in 2026 and now includes the PHP-JWT 7 and Laravel 12/13 updates that originally required a fork.
 
-Given that situation, Ideable resumed maintenance from a public fork so projects depending on this guard can keep moving without rewriting their Keycloak integration.
+The fork now follows upstream through regular Git merges. Its goal is to keep a ready-to-publish alternative without maintaining a separate runtime implementation.
 
-The immediate reason for maintaining the fork is to keep Laravel API projects on a supported dependency line and remove the legacy `firebase/php-jwt` constraint that pinned consumers to a vulnerable major version.
+## What differs in the Ideable fork
 
-The goal of this fork is conservative maintenance:
-
-- keep the existing Laravel integration contract stable
-- publish compatible releases from the `ideable` namespace
-- validate the package against modern PHP and Laravel versions
-
-## What changed in the Ideable fork
-
-- Composer package renamed to `ideable/laravel-keycloak-guard`
-- JWT dependency moved to `firebase/php-jwt ^7.0`
-- package support aligned with current Laravel projects on `php ^8.3`
-- fork-owned releases and CI replace the unmaintained upstream delivery path
+- Composer package and release channel: `ideable/laravel-keycloak-guard`
+- PHP 8.3 minimum with a reproducible PHP 8.3 dependency lock
+- CI coverage for PHP 8.3–8.5 and Laravel 12–13
+- fork-owned Dependabot configuration
 
 ## Adoption in existing projects
 
-For a new install:
+The integrated version 2 code is currently available on the `master` branch. Until
+the first Ideable 2.x tag is published, Packagist will continue to resolve the
+latest 1.x release.
+
+After the 2.x release, install it with:
 
 ```bash
-composer require ideable/laravel-keycloak-guard
+composer require ideable/laravel-keycloak-guard:^2.0
 ```
 
-To replace the unmaintained upstream package in an existing project:
+To switch from the upstream package after that release:
 
 ```bash
 composer remove robsontenorio/laravel-keycloak-guard
-composer require ideable/laravel-keycloak-guard:^1.6.4
+composer require ideable/laravel-keycloak-guard:^2.0
 ```
 
 If your lock file still keeps old transitive constraints around, run:
@@ -55,12 +54,15 @@ composer update ideable/laravel-keycloak-guard firebase/php-jwt --with-all-depen
 
 After the replacement, you should not need to change application code or Laravel auth configuration.
 
-The runtime contract is intentionally unchanged:
+The normal Laravel integration contract remains unchanged:
 
 - keep using the `keycloak` auth driver
-- keep using the `KeycloakGuard\\...` namespace
+- keep using the `KeycloakGuard\...` namespace
 - keep using the same `config/keycloak.php` options
 - keep protecting routes with `auth:api`
+
+Version 2 follows upstream's typed API. Applications that subclass `KeycloakGuard`
+must make overridden method signatures compatible with the upstream 2.x signatures.
 
 # Requirements
 
@@ -76,7 +78,7 @@ The runtime contract is intentionally unchanged:
 
 ✔️ The frontend make requests to the Laravel API, with that token.
 
-💔 If your app does not match requirements, probably you are looking for https://socialiteproviders.com/Keycloak or https://github.com/Vizir/laravel-keycloak-web-guard
+❌ If your app does not match requirements, probably you are looking for https://socialiteproviders.com/Keycloak or https://github.com/Vizir/laravel-keycloak-web-guard
 
 # The flow
 
@@ -92,10 +94,10 @@ The runtime contract is intentionally unchanged:
 
 1. The Laravel API (through `Keycloak Guard`) handle it.
 
-   - Verify token signature.
-   - Verify token structure.
-   - Verify token expiration time.
-   - Verify if my API allows `resource access` from token.
+    - Verify token signature.
+    - Verify token structure.
+    - Verify token expiration time.
+    - Verify if my API allows `resource access` from token.
 
 1. If everything is ok, then find the user on database and authenticate it on my API.
 
@@ -128,7 +130,6 @@ KEYCLOAK_ALLOWED_RESOURCES=my-api           # The JWT token must contain this re
 KEYCLOAK_LEEWAY=60                          # Optional, but solve some weird issues with timestamps from JWT token.
 ```
 
-
 ### Auth Guard
 
 Changes on `config/auth.php`
@@ -137,7 +138,7 @@ Changes on `config/auth.php`
 'defaults' => [
     'guard' => 'api',                 # <-- This
     'passwords' => 'users',
-],    
+],
 'guards' => [
     'api' => [
         'driver' => 'keycloak',       # <-- This
@@ -163,7 +164,6 @@ Route::group(['middleware' => 'auth:api'], function () {
     // more endpoints ...
 });
 ```
-
 
 # Configuration
 
@@ -204,17 +204,22 @@ It fetchs user from database and fill values into authenticated user object. If 
 _Default is `null`._
 _Expects the string name of your custom defined method in your custom user provider._
 
-If you have an `users` table and want it to be updated (creating or updating users) based on the token, you can inform a custom method on a custom UserProvider, that will be called instead `retrieveByCredentials` and will receive the complete decoded token as parameter, not just the credentials (as default).
-This will allow you to customize the way you want to interact with your database, before matching and delivering the authenticated user object, having all the information contained in the (valid) access token available. To read more about custom UserProviders, please check [Laravel's documentation about](https://laravel.com/docs/8.x/authentication#adding-custom-user-providers).
+If you have an `users` table and want it to be updated (creating or updating users) based on the token, you can inform a custom method on a custom UserProvider, that will be called
+instead `retrieveByCredentials` and will receive the complete decoded token as parameter, not just the credentials (as default).
+This will allow you to customize the way you want to interact with your database, before matching and delivering the authenticated user object, having all the information contained
+in the (valid) access token available. To read more about custom UserProviders, please
+check [Laravel's documentation about](https://laravel.com/docs/13.x/authentication#adding-custom-user-providers).
 
-If using this feature, the values defined for `user_provider_credential` and `token_principal_attribute` will be ignored. Requires 'load_user_from_database' to be true. Your custom method needs the parameters $token (an object) and $credentials (an associative array).
+If using this feature, the values defined for `user_provider_credential` and `token_principal_attribute` will be ignored. Requires 'load_user_from_database' to be true. Your custom
+method needs the parameters $token (an object) and $credentials (an associative array).
 
 ✔️ **user_provider_credential**
 
 _Required.
-Default is `username`._
+Default is `username`.
 
-The field from "users" table that contains the user unique identifier (eg. username, email, nickname). This will be confronted against `token_principal_attribute` attribute, while authenticating.
+The field from "users" table that contains the user unique identifier (eg. username, email, nickname). This will be confronted against `token_principal_attribute` attribute, while
+authenticating.
 
 ✔️ **token_principal_attribute**
 
@@ -228,13 +233,15 @@ This will be confronted against `user_provider_credential` attribute, while auth
 
 _Default is `false`._
 
-Appends to the authenticated user the full decoded JWT token (`$user->token`). Useful if you need to know roles, groups and other user info holded by JWT token. Even choosing `false`, you can also get it using `Auth::token()`, see API section.
+Appends to the authenticated user the full decoded JWT token (`$user->token`). Useful if you need to know roles, groups and other user info holded by JWT token. Even choosing
+`false`, you can also get it using `Auth::token()`, see API section.
 
 ✔️ **allowed_resources**
 
 _Required_.
 
-Usually you API should handle one _resource_access_. But, if you handle multiples, just use a comma separated list of allowed resources accepted by API. This attribute will be confronted against `resource_access` attribute from JWT token, while authenticating.
+Usually you API should handle one _resource_access_. But, if you handle multiples, just use a comma separated list of allowed resources accepted by API. This attribute will be
+confronted against `resource_access` attribute from JWT token, while authenticating.
 
 ✔️ **ignore_resources_validation**
 
@@ -246,7 +253,8 @@ Disables entirely resources validation. It will **ignore** _allowed_resources_ c
 
 _Default is `0`_.
 
-You can add a leeway to account for when there is a clock skew times between the signing and verifying servers. If you are facing issues like _"Cannot handle token prior to <DATE>"_ try to set it `60` (seconds).
+You can add a leeway to account for when there is a clock skew times between the signing and verifying servers. If you are facing issues like _"Cannot handle token prior
+to <DATE>"_ try to set it `60` (seconds).
 
 ✔️ **input_key**
 
@@ -262,7 +270,6 @@ By default this package **always** will look at first for a `Bearer` token. Addi
 GET  $this->get("/foo/secret?api_token=xxxxx")
 POST $this->post("/foo/secret", ["api_token" => "xxxxx"])
 ```
-
 
 # API
 
@@ -280,6 +287,7 @@ Simple Keycloak Guard implements `Illuminate\Contracts\Auth\Guard`. So, all Lara
 ## Keycloak Guard methods
 
 #### Token
+
 `token()`
 _Returns full decoded JWT token from authenticated user._
 
@@ -288,6 +296,7 @@ $token = Auth::token()  // or Auth::user()->token()
 ```
 
 #### Role
+
 `hasRole('some-resource', 'some-role')`
 _Check if authenticated user has a role on resource_access_
 
@@ -326,10 +335,12 @@ Auth::hasAnyRole('myapp-backend', ['myapp-frontend-role1', 'myapp-frontend-role2
 ```
 
 #### Scope
+
 Example decoded payload:
+
 ```json
 {
-    "scope": "scope-a scope-b scope-c",
+    "scope": "scope-a scope-b scope-c"
 }
 ```
 
@@ -363,7 +374,8 @@ Auth::hasAnyScope(['scope-f', 'scope-k']) // false
 
 ## Acting as a Keycloak user in tests
 
-As an equivalent feature like `$this->actingAs($user)` in Laravel, with this package you can use `KeycloakGuard\ActingAsKeycloakUser` trait in your test class and then use `actingAsKeycloakUser()` method to act as a user and somehow skip the Keycloak auth:
+As an equivalent feature like `$this->actingAs($user)` in Laravel, with this package you can use `KeycloakGuard\ActingAsKeycloakUser` trait in your test class and then use
+`actingAsKeycloakUser()` method to act as a user and somehow skip the Keycloak auth:
 
 ```php
 use KeycloakGuard\ActingAsKeycloakUser;
@@ -393,6 +405,7 @@ public test_a_protected_route()
       ->assertOk();
 }
 ```
+
 `$user` argument receives a string identifier or
 an Eloquent model, identifier of which is expected to be the property referred in **user_provider_credential** config.
 Whatever you pass in the payload will override default claims,
@@ -424,16 +437,55 @@ public test_a_protected_route()
 Priority is given to the claims in passed as an argument, so they will override ones in the class property.
 `$user` argument has the highest priority over the claim referred in **token_principal_attribute** config.
 
-# Contribute
+# Contributing
 
-You can run this project on VSCODE with Remote Container. Make sure you will use internal VSCODE terminal (inside running container).
+Run the clone at the root of your Laravel application.
 
-```bash
+```shell
+git clone git@github.com:ideable/laravel-keycloak-guard.git packages/laravel-keycloak-guard
+```
+
+Add the local repo at your app `composer.json`.
+
+
+<!-- @formatter:off -->
+```shell
+composer config repositories.local '{"type": "path", "url": "/path/to/packages/laravel-keycloak-guard"}'
+```
+<!-- @formatter:on -->
+
+Require the package using the local repo.
+
+```shell
+composer require ideable/laravel-keycloak-guard:@dev
+```
+
+**Done!**
+
+In order to use the version from Packagist again, just remove the local repo and require the package again.
+
+```shell
+composer config --unset repositories.local
+composer require ideable/laravel-keycloak-guard
+```
+
+---
+
+Testing
+
+```shell
+# Enter in package folder
+cd /path/to/packages/laravel-keycloak-guard
+
+# Install dependencies
 composer install
+
+# Run tests
 composer test
+
+# Code coverage
 composer test:coverage
 ```
 
-# Contact
 
 Please use the GitHub issues tracker in this repository for maintenance and support of the Ideable fork.

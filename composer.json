@@ -19,6 +19,8 @@
             "name": "Robson Tenório"
         }
     ],
+    "minimum-stability": "dev",
+    "prefer-stable": true,
     "require": {
         "firebase/php-jwt": "^7.0",
         "php": "^8.3",
@@ -35,8 +37,8 @@
         }
     },
     "scripts": {
-        "test": "phpunit",
-        "test:coverage": "php -d pcov.enabled=1 ./vendor/bin/phpunit --coverage-clover=.coverage/clover.xml --coverage-html=.coverage",
+        "test": "pest",
+        "test:coverage": "php -d pcov.enabled=1 ./vendor/bin/pest --coverage --coverage-clover=.coverage/clover.xml --coverage-html=.coverage",
         "post-autoload-dump": [
             "@php ./vendor/bin/testbench package:discover --ansi"
         ]
@@ -49,12 +51,14 @@
         }
     },
     "require-dev": {
-        "phpunit/phpunit": "^12.5.8",
-        "orchestra/testbench": "^10.0",
-        "friendsofphp/php-cs-fixer": "^3.10",
-        "nunomaduro/collision": "^8.6"
+        "orchestra/testbench": "^10|^11.0",
+        "pestphp/pest": "^4.4",
+        "laravel/pint": "^1.29"
     },
     "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        },
         "platform": {
             "php": "8.3.28"
         }
